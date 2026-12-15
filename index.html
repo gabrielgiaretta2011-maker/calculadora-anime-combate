@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="Calculadora do Anime Combat (Roblox): descubra por quanto tempo seus yen duram, quanto falta para o pity do secreto e o seu progresso.">
+<meta name="theme-color" content="#0c0d11">
+<title>Star Calculator – Anime Combat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+// Aplica o tema salvo antes de desenhar a página, para não piscar.
+(function () {
+  try {
+    var t = localStorage.getItem('star-theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  --bg: #0c0d11;
+  --shell: #161722;
+  --shell-line: #2a2d40;
+  --panel: #1b1c2a;
+  --panel-line: #2f3248;
+  --result: #222437;
+  --field: #0e0f15;
+  --field-line: #2c2f45;
+  --chip: #191a26;
+  --text: #f1f1f7;
+  --muted: #9a9db3;
+  --accent: #a78bfa;
+  --accent-ink: #1a1033;
+  --accent-soft: #2a2342;
+  --ok: #3fe0b5;
+  --bad: #ff8aa1;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #eeeef6;
+  --shell: #ffffff;
+  --shell-line: #dedfee;
+  --panel: #f6f6fc;
+  --panel-line: #e0e1f0;
+  --result: #efeefc;
+  --field: #ffffff;
+  --field-line: #d3d5e8;
+  --chip: #ffffff;
+  --text: #1d1e2c;
+  --muted: #666982;
+  --accent: #7c5cf0;
+  --accent-ink: #ffffff;
+  --accent-soft: #ece7ff;
+  --ok: #0f8f72;
+  --bad: #d6405f;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.4;
+  padding: 28px 16px calc(28px + env(safe-area-inset-bottom));
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hidden { display: none !important; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Cartão principal ---------- */
+.shell {
+  max-width: 620px;
+  margin: 0 auto;
+  background: var(--shell);
+  border: 1px solid var(--shell-line);
+  border-radius: 22px;
+  padding: 26px 28px 28px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.brand h1 {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand h1 .mark { font-size: 28px; line-height: 1; }
+.brand p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  max-width: 34ch;
+}
+.icon-btn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid var(--panel-line);
+  background: var(--panel);
+  font-size: 18px;
+  display: grid;
+  place-items: center;
+  transition: border-color .15s, background .15s;
+}
+.icon-btn:hover { border-color: var(--accent); }
+
+/* ---------- Abas ---------- */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 18px;
+  background: var(--field);
+  border: 1px solid var(--shell-line);
+  border-radius: 16px;
+}
+.tab {
+  min-height: 48px;
+  padding: 8px 6px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-align: center;
+  transition: background .15s, color .15s, border-color .15s;
+}
+.tab:hover { color: var(--text); }
+.tab[aria-selected="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* ---------- Painéis ---------- */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 14px;
+}
+.panel > h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.sub {
+  margin: 0 0 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.field + .field { margin-top: 18px; }
+.label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+input[type="text"], input[type="number"], select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  background: var(--field);
+  border: 1px solid var(--field-line);
+  border-radius: 12px;
+  font-size: 16px; /* 16px evita o zoom automático do iPhone */
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+input[readonly] { color: var(--muted); }
+input:focus, select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+input[aria-invalid="true"] {
+  border-color: var(--bad);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 20%, transparent);
+}
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239a9db3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+}
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.hint { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+/* ---------- Seleção de jogo ---------- */
+.games {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.game {
+  min-height: 92px;
+  padding: 12px 4px;
+  background: var(--chip);
+  border: 1px solid var(--field-line);
+  border-radius: 13px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.game .ico { font-size: 24px; line-height: 1; margin-bottom: 2px; }
+.game .price { font-size: 11px; font-weight: 600; opacity: .8; }
+.game:hover { border-color: var(--accent); }
+.game[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+/* ---------- Atalhos de valor ---------- */
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  min-height: 36px;
+  padding: 7px 13px;
+  background: var(--chip);
+  border: 1px solid var(--field-line);
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  transition: border-color .15s, color .15s;
+}
+.chip:hover { border-color: var(--accent); color: var(--text); }
+
+/* ---------- Modificadores ---------- */
+.mods { display: grid; gap: 10px; }
+.mod {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 12px 14px;
+  background: var(--field);
+  border: 1px solid var(--field-line);
+  border-radius: 13px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.mod:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.mod input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); margin: 0; }
+.mod b { display: block; font-size: 14px; font-weight: 700; }
+.mod span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- Botões ---------- */
+.primary {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 18px;
+  padding: 13px 16px;
+  border: 0;
+  border-radius: 13px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 15px;
+  font-weight: 800;
+  transition: filter .15s, transform .1s;
+}
+.primary:hover { filter: brightness(1.07); }
+.primary:active { transform: scale(.99); }
+
+/* ---------- Resultado ---------- */
+.result-panel { background: var(--result); }
+.result-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.bigtime {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 12px 0 8px;
+}
+.tblock {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 132px;
+  padding: 14px 8px 12px;
+  background: var(--shell);
+  border: 1px solid var(--panel-line);
+  border-radius: 14px;
+  text-align: center;
+}
+.tblock b {
+  display: block;
+  font-size: clamp(30px, 9vw, 46px);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.tblock span {
+  display: block;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.tblock.inf b { font-size: clamp(40px, 12vw, 60px); }
+.timenote {
+  min-height: 18px;
+  margin: 0 0 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.verdict {
+  margin: 0 0 14px;
+  padding: 14px 16px;
+  background: var(--shell);
+  border: 1px solid var(--panel-line);
+  border-radius: 13px;
+}
+.verdict h3 { margin: 0 0 4px; font-size: 14.5px; font-weight: 800; }
+.verdict p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.verdict.win  { border-color: var(--ok);  background: color-mix(in srgb, var(--ok) 10%, var(--shell)); }
+.verdict.lose { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--shell)); }
+.verdict.even { border-color: var(--accent); }
+.flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.flow > div { min-width: 0; }
+.flow small { display: block; font-size: 11px; color: var(--muted); }
+.flow b { display: block; margin-top: 2px; font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+.flow .pos { color: var(--ok); }
+.flow .neg { color: var(--bad); }
+
+.boss-fields { margin-top: 16px; }
+.row2 + .field { margin-top: 18px; }
+
+@media (max-width: 560px) {
+  .bigtime { gap: 8px; }
+  .tblock { padding: 12px 6px 10px; }
+  .flow b { font-size: 14px; }
+}
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat {
+  min-width: 0;
+  padding: 14px;
+  background: var(--shell);
+  border: 1px solid var(--panel-line);
+  border-radius: 13px;
+}
+.stat small {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.stat strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.stat strong.ok { color: var(--ok); }
+.stat p { margin: 4px 0 0; font-size: 11px; color: var(--muted); }
+.foot-note { margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+
+.copy-btn { margin-top: 14px; }
+
+/* ---------- Progresso ---------- */
+.bar-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.bar-head strong { font-size: 14px; }
+.bar {
+  height: 12px;
+  margin: 10px 0 18px;
+  border-radius: 20px;
+  background: var(--field);
+  border: 1px solid var(--field-line);
+  overflow: hidden;
+}
+.bar div {
+  height: 100%;
+  width: 0%;
+  border-radius: 20px;
+  background: var(--accent);
+  transition: width .35s ease;
+}
+
+.footer { margin-top: 20px; text-align: center; font-size: 11.5px; color: var(--muted); }
+
+/* ---------- Celular ---------- */
+@media (max-width: 560px) {
+  body { padding-top: 14px; padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .shell { padding: 18px 14px 20px; border-radius: 18px; }
+  .brand h1 { font-size: 22px; }
+  .brand h1 .mark { font-size: 24px; }
+  .brand p { font-size: 12.5px; }
+  .panel { padding: 16px; border-radius: 16px; }
+  .tab { flex-direction: column; gap: 3px; font-size: 12px; min-height: 54px; }
+  .games { grid-template-columns: repeat(2, 1fr); }
+  .games .game:last-child { grid-column: span 2; }
+  .row2 { grid-template-columns: 1fr; gap: 18px; }
+  .stat { padding: 12px; }
+  .stat strong { font-size: 17px; }
+  .chip { flex: 1 1 28%; text-align: center; }
+}
+@media (max-width: 340px) {
+  .stats { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <header class="header">
+    <div class="brand">
+      <h1><span class="mark" aria-hidden="true">⭐</span> Star Calculator</h1>
+      <p>Calcule por quanto tempo seus yen duram no Anime Combat.</p>
+    </div>
+    <button class="icon-btn" id="themeBtn" type="button" aria-label="Alternar tema claro e escuro">☀️</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Seções">
+    <button class="tab" role="tab" id="t-calc" aria-selected="true" aria-controls="calc" data-tab="calc"><span aria-hidden="true">⏳</span> Calculadora</button>
+    <button class="tab" role="tab" id="t-pity" aria-selected="false" aria-controls="pity" data-tab="pity"><span aria-hidden="true">🎯</span> Pity</button>
+    <button class="tab" role="tab" id="t-progress" aria-selected="false" aria-controls="progress" data-tab="progress"><span aria-hidden="true">📈</span> Progresso</button>
+  </nav>
+
+  <!-- ===================== CALCULADORA ===================== -->
+  <main id="calc" role="tabpanel" aria-labelledby="t-calc">
+    <section class="panel">
+      <h2>Escolha seu jogo</h2>
+      <p class="sub">O preço de cada estrela muda de acordo com o mapa.</p>
+      <div class="games" id="games"></div>
+    </section>
+
+    <section class="panel">
+      <div class="field">
+        <label class="label" for="yen">💸 Quantidade de yen</label>
+        <input id="yen" type="text" value="7.5b" placeholder="Ex: 500m, 1b, 2.5t" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="text">
+        <div class="quick" id="quick"></div>
+      </div>
+      <div class="field">
+        <label class="label" for="starsPerSpin">⭐ Estrelas por giro</label>
+        <input id="starsPerSpin" type="number" min="1" value="5" inputmode="numeric">
+        <p class="hint">Altere de acordo com quantas estrelas você recebe em cada giro.</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Modificadores</h2>
+      <p class="sub">Marque os bônus que estão ativos na sua conta.</p>
+      <div class="mods">
+        <label class="mod"><input type="checkbox" id="vip"><div><b>👑 VIP (-25% de yen)</b><span>Reduz o custo de cada giro.</span></div></label>
+        <label class="mod"><input type="checkbox" id="fast" checked><div><b>⚡ Fast grátis (1.5x)</b><span>Velocidade padrão calibrada.</span></div></label>
+        <label class="mod"><input type="checkbox" id="fastOpen"><div><b>🚀 Fast Open (2.5x)</b><span>Substitui o Fast grátis.</span></div></label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Yen dos boss</h2>
+      <p class="sub">Mate boss enquanto gira e veja se o que você ganha cobre o que gasta.</p>
+      <label class="mod"><input type="checkbox" id="boss"><div><b>🐲 Ganhar yen matando boss</b><span>Conta os boss no tempo de giro e no saldo.</span></div></label>
+      <div class="boss-fields hidden" id="bossFields">
+        <div class="row2">
+          <div>
+            <label class="label" for="bossTime">⏱️ Tempo para matar o boss</label>
+            <input id="bossTime" type="text" placeholder="Ex: 30s ou 1m30s" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <p class="hint">Aceita 45, 1m30s ou 1:30.</p>
+          </div>
+          <div>
+            <label class="label" for="bossYen">💰 Yen por boss</label>
+            <input id="bossYen" type="text" placeholder="Ex: 500k ou 2m" autocomplete="off" autocapitalize="none" spellcheck="false">
+            <p class="hint">Quanto cai por boss, sem o multiplicador.</p>
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="bossMult">✖️ Multiplicador de yen</label>
+          <input id="bossMult" type="text" value="1" placeholder="Ex: 2 ou 2x" inputmode="decimal" autocomplete="off" autocapitalize="none" spellcheck="false">
+          <p class="hint">Use 1 se não tiver bônus. Com yen em dobro, coloque 2.</p>
+        </div>
+      </div>
+      <button class="primary" id="calculate" type="button">Calcular agora</button>
+    </section>
+
+    <section class="panel result-panel" aria-live="polite">
+      <h2 class="result-title"><span aria-hidden="true">⏳</span> Resultado do cálculo</h2>
+      <p class="sub" id="resultDescription">Seus resultados aparecerão aqui.</p>
+      <div class="bigtime" id="rTime"></div>
+      <div class="timenote" id="rTimeNote"></div>
+      <div class="verdict hidden" id="verdict" role="status">
+        <h3 id="verdictTitle"></h3>
+        <p id="verdictText"></p>
+        <div class="flow">
+          <div><small>Ganha por hora</small><b id="fIn">—</b></div>
+          <div><small>Gasta por hora</small><b id="fOut">—</b></div>
+          <div><small>Saldo por hora</small><b id="fNet">—</b></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>🎰 Giros possíveis</small><strong id="rSpins">—</strong></div>
+        <div class="stat"><small>🌟 Estrelas totais</small><strong id="rStars">—</strong></div>
+        <div class="stat"><small>💰 Yen gasto</small><strong id="rUsed">—</strong></div>
+        <div class="stat hidden" id="cEarned"><small>🐲 Yen ganho nos boss</small><strong id="rEarned">—</strong></div>
+        <div class="stat"><small>🪙 Yen restante</small><strong class="ok" id="rRemain">—</strong></div>
+        <div class="stat"><small>🏷️ Yen por giro</small><strong id="rCost">—</strong></div>
+        <div class="stat"><small>⚡ Velocidade</small><strong id="rSpeed">—</strong></div>
+        <div class="stat hidden" id="cStarsHour"><small>🌟 Estrelas por hora</small><strong id="rStarsHour">—</strong></div>
+      </div>
+      <p class="foot-note">O tempo considera os bônus de velocidade, o VIP e os boss marcados acima. É uma estimativa.</p>
+    </section>
+
+    <button class="primary copy-btn" id="copyBtn" type="button">📋 Copiar resultado</button>
+  </main>
+
+  <!-- ===================== PITY ===================== -->
+  <main id="pity" class="hidden" role="tabpanel" aria-labelledby="t-pity">
+    <section class="panel">
+      <h2>Calculadora de pity</h2>
+      <p class="sub">Descubra quanto falta e quanto tempo leva para chegar na raridade desejada.</p>
+      <div class="field">
+        <label class="label" for="rarity">🎯 Raridade desejada</label>
+        <select id="rarity">
+          <option value="150000">Secreto — 150K estrelas</option>
+          <option value="7500">Mítico — 7.5K estrelas</option>
+          <option value="500">Lendário — 500 estrelas</option>
+        </select>
+      </div>
+      <div class="field row2">
+        <div>
+          <label class="label" for="currentPity">⭐ Estrelas já acumuladas</label>
+          <input id="currentPity" type="text" value="0" placeholder="Ex: 25k" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <div>
+          <label class="label" for="pityGame">🗺️ Jogo selecionado</label>
+          <input id="pityGame" type="text" readonly>
+        </div>
+      </div>
+      <button class="primary" id="calcPity" type="button">Calcular pity</button>
+    </section>
+
+    <section class="panel result-panel" aria-live="polite">
+      <h2 class="result-title"><span aria-hidden="true">🎯</span> Resultado do pity</h2>
+      <div class="bigtime" id="pTime"></div>
+      <div class="timenote" id="pTimeNote"></div>
+      <div class="stats">
+        <div class="stat"><small>⭐ Faltam estrelas</small><strong id="pStars">—</strong></div>
+        <div class="stat"><small>🎰 Giros necessários</small><strong id="pSpins">—</strong></div>
+        <div class="stat"><small>💰 Custo sem VIP</small><strong id="pCost">—</strong></div>
+        <div class="stat"><small>👑 Custo com VIP</small><strong class="ok" id="pVipCost">—</strong></div>
+      </div>
+      <p class="foot-note">O tempo considera os bônus de velocidade marcados na Calculadora.</p>
+    </section>
+  </main>
+
+  <!-- ===================== PROGRESSO ===================== -->
+  <main id="progress" class="hidden" role="tabpanel" aria-labelledby="t-progress">
+    <section class="panel">
+      <h2>Meu progresso</h2>
+      <p class="sub">Acompanhe quanto falta para alcançar sua meta de estrelas.</p>
+      <div class="field">
+        <label class="label" for="goal">🏁 Meta de estrelas</label>
+        <input id="goal" type="text" value="150k" placeholder="Ex: 150k" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <div class="field">
+        <label class="label" for="owned">⭐ Estrelas que você já tem</label>
+        <input id="owned" type="text" value="0" placeholder="Ex: 25k" autocomplete="off" autocapitalize="none" spellcheck="false">
+      </div>
+      <button class="primary" id="calcProgress" type="button">Atualizar progresso</button>
+    </section>
+
+    <section class="panel result-panel" aria-live="polite">
+      <div class="bar-head">
+        <h2 class="result-title" style="margin:0"><span aria-hidden="true">📈</span> Progresso</h2>
+        <strong id="progressText">0% concluído</strong>
+      </div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><div id="progressFill"></div></div>
+      <div class="bigtime" id="gTime"></div>
+      <div class="timenote" id="gTimeNote"></div>
+      <div class="stats">
+        <div class="stat"><small>⭐ Faltam</small><strong id="gRemaining">—</strong></div>
+        <div class="stat"><small>💰 Yen necessário</small><strong id="gCost">—</strong></div>
+      </div>
+      <p class="foot-note">O tempo e o custo consideram os bônus marcados na Calculadora.</p>
+    </section>
+  </main>
+
+  <div class="footer">Estimativas baseadas nas configurações selecionadas.</div>
+</div>
+
+<script>
+// Abreviações aceitas: k, m, b, t, q, qa, qi.
+// Exemplos: 1.5b = 1.5 bilhão; 500m = 500 milhões.
+const units = {
+  k: 1e3, m: 1e6, b: 1e9, t: 1e12,
+  q: 1e15, qa: 1e15, qi: 1e18
+};
+
+function parseNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : 0;
+  let s = String(value).trim().toLowerCase().replace(/\s/g, '').replace(/,/g, '.');
+  if (!s) return 0;
+  const match = s.match(/^([+-]?(?:\d+\.?\d*|\.\d+))([a-z]+)?$/);
+  if (!match) return NaN;
+  const n = Number(match[1]);
+  const suffix = match[2] || '';
+  if (!Number.isFinite(n)) return NaN;
+  if (!suffix) return n;
+  return units[suffix] ? n * units[suffix] : NaN;
+}
+
+function fmt(n) {
+  if (!Number.isFinite(n)) return '—';
+  const abs = Math.abs(n);
+  const list = [
+    [1e18, 'Qi'], [1e15, 'Qa'], [1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'K']
+  ];
+  for (const [v, s] of list) {
+    if (abs >= v) {
+      const value = n / v;
+      return Number(value.toFixed(2)).toString() + s;
+    }
+  }
+  return Number(n.toFixed(2)).toLocaleString('pt-BR');
+}
+
+function duration(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '—';
+  let s = Math.round(seconds);
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); s %= 60;
+  const out = [];
+  if (d) out.push(d + 'd');
+  if (h) out.push(h + 'h');
+  if (m) out.push(m + 'min');
+  if (s || !out.length) out.push(s + 's');
+  return out.join(' ');
+}
+
+const $ = id => document.getElementById(id);
+
+// Mostra o tempo em blocos grandes (dias, horas, min, seg) para ler fácil.
+function renderTime(id, seconds) {
+  const box = $(id), note = $(id + 'Note');
+  const block = (v, label, cls) =>
+    `<div class="tblock ${cls || ''}"><b>${v}</b><span>${label}</span></div>`;
+  note.textContent = '';
+  if (seconds === Infinity) { box.innerHTML = block('∞', 'nunca acaba', 'inf'); return; }
+  if (!Number.isFinite(seconds) || seconds < 0) { box.innerHTML = block('—', 'sem resultado'); return; }
+  let s = Math.round(seconds);
+  const d = Math.floor(s / 86400); s %= 86400;
+  const h = Math.floor(s / 3600); s %= 3600;
+  const m = Math.floor(s / 60); s %= 60;
+  const pl = (n, one, many) => n === 1 ? one : many;
+  let parts;
+  if (d > 0) parts = [[d, pl(d, 'dia', 'dias')], [h, pl(h, 'hora', 'horas')], [m, 'min']];
+  else if (h > 0) parts = [[h, pl(h, 'hora', 'horas')], [m, 'min'], [s, 'seg']];
+  else if (m > 0) parts = [[m, 'min'], [s, 'seg']];
+  else parts = [[s, 'seg']];
+  box.innerHTML = parts.map(([v, l]) => block(v.toLocaleString('pt-BR'), l)).join('');
+  if (d >= 60) {
+    const years = Math.floor(d / 365);
+    const months = Math.floor((d % 365) / 30);
+    const bits = [];
+    if (years) bits.push(years + (years === 1 ? ' ano' : ' anos'));
+    if (months) bits.push(months + (months === 1 ? ' mês' : ' meses'));
+    note.textContent = '≈ ' + bits.join(' e ');
+  }
+}
+
+// Tempo do boss: aceita 45, 1m30s, 2min, 1h, 1:30 e 1:02:03 (resultado em segundos).
+function parseTime(value) {
+  const s = String(value).trim().toLowerCase().replace(/,/g, '.').replace(/\s/g, '');
+  if (!s) return NaN;
+  if (/^\d+(\.\d+)?$/.test(s)) return Number(s);
+  let m = s.match(/^(\d+):(\d{1,2})$/);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  m = s.match(/^(\d+):(\d{1,2}):(\d{1,2})$/);
+  if (m) return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]);
+  if (!/^(\d+(\.\d+)?(h|min|m|seg|s))+$/.test(s)) return NaN;
+  let total = 0;
+  for (const part of s.matchAll(/(\d+(?:\.\d+)?)(h|min|m|seg|s)/g)) {
+    const n = Number(part[1]);
+    total += part[2] === 'h' ? n * 3600 : (part[2] === 'm' || part[2] === 'min') ? n * 60 : n;
+  }
+  return total;
+}
+
+// Multiplicador: aceita 2, 2x, x2, 1,5.
+function parseMult(value) {
+  const s = String(value).trim().toLowerCase().replace(/\s/g, '').replace(/^x/, '').replace(/x$/, '').replace(/,/g, '.');
+  if (!s) return NaN;
+  const n = Number(s);
+  return Number.isFinite(n) && n > 0 ? n : NaN;
+}
+
+function setInvalid(id, bad) {
+  if (bad) $(id).setAttribute('aria-invalid', 'true');
+  else $(id).removeAttribute('aria-invalid');
+}
+
+const games = [
+  { name: 'Dragon Ball',  icon: '🐉',   price: 80 },
+  { name: 'Naruto',       icon: '🍥',   price: 300 },
+  { name: 'One Piece',    icon: '🏴‍☠️', price: 2500 },
+  { name: 'Demon Slayer', icon: '⚔️',   price: 10000 },
+  { name: 'Bleach',       icon: '🌙',   price: 50000 }
+];
+let selectedGame = 0;
+
+function renderGames() {
+  $('games').innerHTML = games.map((g, i) => `
+    <button type="button" class="game" data-game="${i}" aria-pressed="${i === selectedGame}">
+      <span class="ico" aria-hidden="true">${g.icon}</span>
+      <span>${g.name}</span>
+      <span class="price">${fmt(g.price)} / estrela</span>
+    </button>`).join('');
+  document.querySelectorAll('[data-game]').forEach(b => b.addEventListener('click', () => {
+    selectedGame = Number(b.dataset.game);
+    renderGames();
+    recalcAll();
+  }));
+  $('pityGame').value = games[selectedGame].name;
+}
+
+const quickAmounts = [
+  ['1K', '1k'], ['10K', '10k'], ['100K', '100k'], ['1M', '1m'],
+  ['100M', '100m'], ['1B', '1b'], ['1T', '1t']
+];
+$('quick').innerHTML = quickAmounts.map(([label, value]) =>
+  `<button type="button" class="chip" data-value="${value}">${label}</button>`).join('');
+document.querySelectorAll('[data-value]').forEach(b => b.addEventListener('click', () => {
+  $('yen').value = b.dataset.value;
+  calculate();
+}));
+
+function getSettings() {
+  const stars = Math.max(1, parseNumber($('starsPerSpin').value) || 5);
+  const fastOpen = $('fastOpen').checked;
+  const freeFast = $('fast').checked;
+  // Calibração: 3,3s por giro de 5 estrelas com Fast grátis.
+  // Sem Fast: 4,95s. Fast Open: 1,98s.
+  const secondsPerFive = fastOpen ? 1.98 : freeFast ? 3.3 : 4.95;
+  // A velocidade é proporcional à quantidade de estrelas por giro.
+  const seconds = secondsPerFive * stars / 5;
+  return {
+    stars, seconds,
+    vip: $('vip').checked,
+    price: games[selectedGame].price
+  };
+}
+
+let lastText = '';
+
+function getBoss() {
+  if (!$('boss').checked) return { on: false, ok: false, perSec: 0 };
+  const t = parseTime($('bossTime').value);
+  const y = parseNumber($('bossYen').value);
+  const mult = parseMult($('bossMult').value);
+  const okT = Number.isFinite(t) && t > 0;
+  const okY = $('bossYen').value.trim() !== '' && Number.isFinite(y) && y >= 0;
+  const okM = Number.isFinite(mult);
+  setInvalid('bossTime', $('bossTime').value.trim() !== '' && !okT);
+  setInvalid('bossYen', $('bossYen').value.trim() !== '' && !okY);
+  setInvalid('bossMult', !okM);
+  const ok = okT && okY && okM;
+  return { on: true, ok, perSec: ok ? y * mult / t : 0, perBoss: ok ? y * mult : 0, t, mult };
+}
+
+function setHidden(id, hidden) { $(id).classList.toggle('hidden', hidden); }
+
+function calculate() {
+  const yen = parseNumber($('yen').value);
+  const s = getSettings();
+  const boss = getBoss();
+  if (!Number.isFinite(yen) || yen < 0) {
+    setInvalid('yen', true);
+    $('resultDescription').textContent = 'Digite uma quantidade válida. Exemplos: 500m, 1b ou 2.5t.';
+    return;
+  }
+  setInvalid('yen', false);
+
+  const cost = s.price * s.stars * (s.vip ? .75 : 1);
+  const burnPerSec = cost / s.seconds;               // yen gasto por segundo girando
+  const incomePerSec = boss.ok ? boss.perSec : 0;    // yen ganho por segundo nos boss
+  const incomePerSpin = incomePerSec * s.seconds;
+  const netPerSpin = cost - incomePerSpin;           // quanto o saldo cai a cada giro
+  const tol = cost * 1e-9;
+  const endless = boss.ok && netPerSpin <= tol;      // ganha igual ou mais do que gasta
+
+  let spins, used, earned, remaining, totalStars, seconds;
+  if (endless) {
+    spins = Infinity; totalStars = Infinity; seconds = Infinity;
+    used = NaN; earned = NaN; remaining = NaN;
+  } else {
+    // Precisa ter o custo do giro na mão para começar cada giro.
+    spins = yen >= cost ? Math.floor((yen - cost) / netPerSpin) + 1 : 0;
+    totalStars = spins * s.stars;
+    used = spins * cost;
+    earned = spins * incomePerSpin;
+    remaining = yen - spins * netPerSpin;
+    seconds = spins * s.seconds;
+  }
+
+  renderTime('rTime', seconds);
+  $('rSpins').textContent = endless ? '∞' : fmt(spins);
+  $('rStars').textContent = endless ? '∞' : fmt(totalStars);
+  $('rUsed').textContent = endless ? '—' : fmt(used);
+  $('rEarned').textContent = endless ? '—' : fmt(earned);
+  $('rRemain').textContent = endless ? '—' : fmt(remaining);
+  $('rCost').textContent = fmt(cost);
+  $('rSpeed').textContent = s.seconds.toFixed(2) + 's';
+  setHidden('cEarned', !boss.ok);
+  setHidden('cStarsHour', !boss.ok);
+  $('rStarsHour').textContent = fmt(3600 / s.seconds * s.stars);
+
+  // Veredito: ganha mais ou gasta mais?
+  const verdict = $('verdict');
+  let verdictLine = '';
+  if (boss.ok) {
+    const inH = incomePerSec * 3600, outH = burnPerSec * 3600, netH = inH - outH;
+    const cover = Number((incomePerSec / burnPerSec * 100).toFixed(1)).toLocaleString('pt-BR');
+    let kind, title, text;
+    if (netH > tol * 3600 / s.seconds) {
+      kind = 'win';
+      title = '✅ Você ganha mais do que gasta';
+      text = `Os boss pagam ${cover}% do que você gasta girando, então seus yen só crescem. Dá para girar sem parar.`;
+    } else if (netH >= -tol * 3600 / s.seconds) {
+      kind = 'even';
+      title = '⚖️ Você ganha o mesmo que gasta';
+      text = 'Seus yen ficam estáveis enquanto você gira. Dá para girar sem parar.';
+    } else {
+      kind = 'lose';
+      title = '⚠️ Você gasta mais do que ganha';
+      text = `Os boss pagam só ${cover}% do que você gasta girando, então seus yen vão acabando.`;
+    }
+    verdict.className = 'verdict ' + kind;
+    $('verdictTitle').textContent = title;
+    $('verdictText').textContent = text;
+    $('fIn').textContent = fmt(inH);
+    $('fOut').textContent = fmt(outH);
+    $('fNet').textContent = (netH > 0 ? '+' : '') + fmt(netH);
+    $('fNet').className = kind === 'win' ? 'pos' : kind === 'lose' ? 'neg' : '';
+    verdictLine = `${title.replace(/^\S+\s/, '')}: ${(netH > 0 ? '+' : '') + fmt(netH)} yen por hora`;
+  } else {
+    verdict.className = 'verdict hidden';
+  }
+
+  const game = games[selectedGame];
+  let desc = `${game.name} · ${fmt(game.price)} por estrela · ${s.vip ? 'VIP ativo' : 'VIP desativado'}`;
+  if (boss.on && !boss.ok) desc += ' · Preencha o tempo e os yen do boss para contar os ganhos.';
+  if (boss.ok) desc += ' · Boss ativo';
+  $('resultDescription').textContent = desc;
+
+  const lines = [
+    `Star Calculator — ${game.name}`,
+    `Yen: ${fmt(yen)}${s.vip ? ' (com VIP)' : ''}`,
+    `Giros: ${endless ? 'sem limite' : fmt(spins)} (${s.stars} estrelas por giro)`,
+    `Estrelas: ${endless ? 'sem limite' : fmt(totalStars)}`,
+    `Tempo: ${endless ? 'sem limite' : duration(seconds)}`
+  ];
+  if (boss.ok) {
+    lines.push(`Boss: ${fmt(boss.perBoss)} yen a cada ${duration(boss.t)}` + (boss.mult !== 1 ? ` (x${boss.mult})` : ''));
+    lines.push(verdictLine);
+  }
+  if (!endless) lines.push(`Yen restante: ${fmt(remaining)}`);
+  lastText = lines.join('\n');
+}
+
+function calculatePity() {
+  const target = Number($('rarity').value);
+  const current = parseNumber($('currentPity').value);
+  const s = getSettings();
+  if (!Number.isFinite(current) || current < 0) {
+    $('currentPity').setAttribute('aria-invalid', 'true');
+    return;
+  }
+  $('currentPity').removeAttribute('aria-invalid');
+  const missing = Math.max(0, target - current);
+  const spins = Math.ceil(missing / s.stars);
+  const cost = missing * s.price;
+  $('pStars').textContent = fmt(missing);
+  $('pCost').textContent = fmt(cost);
+  $('pVipCost').textContent = fmt(cost * .75);
+  $('pSpins').textContent = fmt(spins);
+  renderTime('pTime', spins * s.seconds);
+}
+
+function calculateProgress() {
+  const goal = parseNumber($('goal').value);
+  const owned = parseNumber($('owned').value);
+  const s = getSettings();
+  const bad = !Number.isFinite(goal) || !Number.isFinite(owned) || goal <= 0 || owned < 0;
+  $('goal').toggleAttribute('aria-invalid', !Number.isFinite(goal) || goal <= 0);
+  $('owned').toggleAttribute('aria-invalid', !Number.isFinite(owned) || owned < 0);
+  if (bad) return;
+  const missing = Math.max(0, goal - owned);
+  const percent = Math.min(100, owned / goal * 100);
+  const spins = Math.ceil(missing / s.stars);
+  $('progressText').textContent = percent.toFixed(1) + '% concluído';
+  $('progressFill').style.width = percent + '%';
+  $('progressBar').setAttribute('aria-valuenow', Math.round(percent));
+  $('gRemaining').textContent = fmt(missing);
+  $('gCost').textContent = fmt(missing * s.price * (s.vip ? .75 : 1));
+  renderTime('gTime', spins * s.seconds);
+}
+
+function recalcAll() {
+  calculate();
+  calculatePity();
+  calculateProgress();
+}
+
+$('calculate').addEventListener('click', calculate);
+$('calcPity').addEventListener('click', calculatePity);
+$('calcProgress').addEventListener('click', calculateProgress);
+
+['vip', 'fast', 'fastOpen', 'starsPerSpin'].forEach(id => {
+  $(id).addEventListener('change', () => {
+    if (id === 'fastOpen' && $('fastOpen').checked) $('fast').checked = false;
+    if (id === 'fast' && $('fast').checked) $('fastOpen').checked = false;
+    recalcAll();
+  });
+});
+$('starsPerSpin').addEventListener('input', recalcAll);
+$('yen').addEventListener('input', calculate);
+$('boss').addEventListener('change', () => {
+  setHidden('bossFields', !$('boss').checked);
+  ['bossTime', 'bossYen', 'bossMult'].forEach(id => setInvalid(id, false));
+  calculate();
+});
+['bossTime', 'bossYen', 'bossMult'].forEach(id => $(id).addEventListener('input', calculate));
+$('yen').addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
+$('currentPity').addEventListener('input', calculatePity);
+$('rarity').addEventListener('change', calculatePity);
+$('goal').addEventListener('input', calculateProgress);
+$('owned').addEventListener('input', calculateProgress);
+
+// Copiar resultado
+$('copyBtn').addEventListener('click', async () => {
+  const btn = $('copyBtn');
+  const original = '📋 Copiar resultado';
+  let ok = false;
+  try {
+    await navigator.clipboard.writeText(lastText);
+    ok = true;
+  } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = lastText;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (e2) {}
+  }
+  btn.textContent = ok ? '✅ Copiado!' : 'Não foi possível copiar';
+  setTimeout(() => { btn.textContent = original; }, 1800);
+});
+
+// Navegação entre abas
+const panels = ['calc', 'pity', 'progress'];
+document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
+  panels.forEach(id => $(id).classList.toggle('hidden', id !== btn.dataset.tab));
+}));
+
+// Tema claro / escuro
+const root = document.documentElement;
+function applyTheme(t) {
+  root.setAttribute('data-theme', t);
+  $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', t === 'dark' ? '#0c0d11' : '#eeeef6');
+}
+$('themeBtn').addEventListener('click', () => {
+  const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  applyTheme(next);
+  try { localStorage.setItem('star-theme', next); } catch (e) {}
+});
+applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+renderGames();
+recalcAll();
+</script>
+</body>
+</html>
