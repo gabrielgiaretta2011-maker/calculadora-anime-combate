@@ -776,9 +776,10 @@ function getSettings() {
   // Calibração: 4,95s por giro de 5 estrelas sem nenhum Fast.
   // O Fast grátis (1.5x) e o Fast Open (2.5x) acumulam: os dois juntos dão 3.75x.
   const speed = ($('fast').checked ? 1.5 : 1) * ($('fastOpen').checked ? 2.5 : 1);
-  const secPerStar = 4.95 / 5 / speed;
-  // A velocidade é proporcional à quantidade de estrelas por giro.
-  const seconds = secPerStar * stars;
+  // Cada giro leva o mesmo tempo, não importa quantas estrelas ele dá.
+  const seconds = 4.95 / speed;
+  // Mais estrelas por giro = menos tempo por estrela.
+  const secPerStar = seconds / stars;
   return {
     stars, seconds, secPerStar, speed,
     vip: $('vip').checked,
