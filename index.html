@@ -217,7 +217,7 @@ select {
 /* ---------- Seleção de jogo ---------- */
 .games {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
 .game {
@@ -371,6 +371,34 @@ select {
 .flow .neg { color: var(--bad); }
 
 .boss-fields { margin-top: 16px; }
+
+.applied { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 16px; }
+.tag {
+  padding: 6px 12px;
+  background: var(--shell);
+  border: 1px solid var(--panel-line);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.tag.on { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
+.pity-list { display: grid; gap: 8px; }
+.pity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--shell);
+  border: 1px solid var(--panel-line);
+  border-radius: 13px;
+}
+.pity-row .ico { flex: none; font-size: 26px; line-height: 1; }
+.pity-row .nm { flex: 1; min-width: 0; }
+.pity-row .nm b { display: block; font-size: 14.5px; font-weight: 800; }
+.pity-row .nm small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.pity-row strong { font-size: 18px; font-weight: 800; color: var(--accent); text-align: right; }
+.pity-actions { display: flex; justify-content: center; margin-top: 14px; }
 .row2 + .field { margin-top: 18px; }
 
 @media (max-width: 560px) {
@@ -436,7 +464,6 @@ select {
   .panel { padding: 16px; border-radius: 16px; }
   .tab { flex-direction: column; gap: 3px; font-size: 12px; min-height: 54px; }
   .games { grid-template-columns: repeat(2, 1fr); }
-  .games .game:last-child { grid-column: span 2; }
   .row2 { grid-template-columns: 1fr; gap: 18px; }
   .stat { padding: 12px; }
   .stat strong { font-size: 17px; }
@@ -470,8 +497,8 @@ select {
   <!-- ===================== CALCULADORA ===================== -->
   <main id="calc" role="tabpanel" aria-labelledby="t-calc">
     <section class="panel">
-      <h2>Escolha seu jogo</h2>
-      <p class="sub">O preço de cada estrela muda de acordo com o mapa.</p>
+      <h2>Escolha seu mundo</h2>
+      <p class="sub">O preço de cada estrela muda de acordo com o mundo.</p>
       <div class="games" id="games"></div>
     </section>
 
@@ -493,8 +520,8 @@ select {
       <p class="sub">Marque os bônus que estão ativos na sua conta.</p>
       <div class="mods">
         <label class="mod"><input type="checkbox" id="vip"><div><b>👑 VIP (-25% de yen)</b><span>Reduz o custo de cada giro.</span></div></label>
-        <label class="mod"><input type="checkbox" id="fast" checked><div><b>⚡ Fast grátis (1.5x)</b><span>Velocidade padrão calibrada.</span></div></label>
-        <label class="mod"><input type="checkbox" id="fastOpen"><div><b>🚀 Fast Open (2.5x)</b><span>Substitui o Fast grátis.</span></div></label>
+        <label class="mod"><input type="checkbox" id="fast" checked><div><b>⚡ Fast grátis (1.5x)</b><span>Velocidade 1.5x.</span></div></label>
+        <label class="mod"><input type="checkbox" id="fastOpen"><div><b>🚀 Fast Open (2.5x)</b><span>Velocidade 2.5x. Acumula com o Fast grátis.</span></div></label>
       </div>
     </section>
 
@@ -512,13 +539,8 @@ select {
           <div>
             <label class="label" for="bossYen">💰 Yen por boss</label>
             <input id="bossYen" type="text" placeholder="Ex: 500k ou 2m" autocomplete="off" autocapitalize="none" spellcheck="false">
-            <p class="hint">Quanto cai por boss, sem o multiplicador.</p>
+            <p class="hint">Quanto cai por boss, já com seus multiplicadores.</p>
           </div>
-        </div>
-        <div class="field">
-          <label class="label" for="bossMult">✖️ Multiplicador de yen</label>
-          <input id="bossMult" type="text" value="1" placeholder="Ex: 2 ou 2x" inputmode="decimal" autocomplete="off" autocapitalize="none" spellcheck="false">
-          <p class="hint">Use 1 se não tiver bônus. Com yen em dobro, coloque 2.</p>
         </div>
       </div>
       <button class="primary" id="calculate" type="button">Calcular agora</button>
@@ -556,46 +578,25 @@ select {
 
   <!-- ===================== PITY ===================== -->
   <main id="pity" class="hidden" role="tabpanel" aria-labelledby="t-pity">
-    <section class="panel">
-      <h2>Calculadora de pity</h2>
-      <p class="sub">Descubra quanto falta e quanto tempo leva para chegar na raridade desejada.</p>
-      <div class="field">
-        <label class="label" for="rarity">🎯 Raridade desejada</label>
-        <select id="rarity">
-          <option value="150000">Secreto — 150K estrelas</option>
-          <option value="7500">Mítico — 7.5K estrelas</option>
-          <option value="500">Lendário — 500 estrelas</option>
-        </select>
-      </div>
-      <div class="field row2">
-        <div>
-          <label class="label" for="currentPity">⭐ Estrelas já acumuladas</label>
-          <input id="currentPity" type="text" value="0" placeholder="Ex: 25k" autocomplete="off" autocapitalize="none" spellcheck="false">
-        </div>
-        <div>
-          <label class="label" for="pityGame">🗺️ Jogo selecionado</label>
-          <input id="pityGame" type="text" readonly>
-        </div>
-      </div>
-      <button class="primary" id="calcPity" type="button">Calcular pity</button>
-    </section>
-
     <section class="panel result-panel" aria-live="polite">
-      <h2 class="result-title"><span aria-hidden="true">🎯</span> Resultado do pity</h2>
+      <h2 class="result-title"><span aria-hidden="true">🎯</span> Pity do secreto</h2>
+      <p class="sub">Tempo e custo para conseguir um secreto (150K estrelas). O tempo é igual em todos os mundos, só o custo muda.</p>
       <div class="bigtime" id="pTime"></div>
       <div class="timenote" id="pTimeNote"></div>
-      <div class="stats">
-        <div class="stat"><small>⭐ Faltam estrelas</small><strong id="pStars">—</strong></div>
-        <div class="stat"><small>🎰 Giros necessários</small><strong id="pSpins">—</strong></div>
-        <div class="stat"><small>💰 Custo sem VIP</small><strong id="pCost">—</strong></div>
-        <div class="stat"><small>👑 Custo com VIP</small><strong class="ok" id="pVipCost">—</strong></div>
-      </div>
-      <p class="foot-note">O tempo considera os bônus de velocidade marcados na Calculadora.</p>
+      <div class="applied" id="pApplied"></div>
+      <div class="pity-list" id="pityList"></div>
+      <div class="pity-actions"><button class="chip" id="goCalc" type="button">Ajustar VIP e velocidade</button></div>
     </section>
   </main>
 
   <!-- ===================== PROGRESSO ===================== -->
   <main id="progress" class="hidden" role="tabpanel" aria-labelledby="t-progress">
+    <section class="panel">
+      <h2>Escolha seu mundo</h2>
+      <p class="sub">O mesmo mundo da Calculadora: trocar aqui troca lá também.</p>
+      <div class="games" id="gamesProgress"></div>
+    </section>
+
     <section class="panel">
       <h2>Meu progresso</h2>
       <p class="sub">Acompanhe quanto falta para alcançar sua meta de estrelas.</p>
@@ -622,7 +623,7 @@ select {
         <div class="stat"><small>⭐ Faltam</small><strong id="gRemaining">—</strong></div>
         <div class="stat"><small>💰 Yen necessário</small><strong id="gCost">—</strong></div>
       </div>
-      <p class="foot-note">O tempo e o custo consideram os bônus marcados na Calculadora.</p>
+      <p class="foot-note" id="progressDesc">O tempo e o custo consideram os bônus marcados na Calculadora.</p>
     </section>
   </main>
 
@@ -728,41 +729,35 @@ function parseTime(value) {
   return total;
 }
 
-// Multiplicador: aceita 2, 2x, x2, 1,5.
-function parseMult(value) {
-  const s = String(value).trim().toLowerCase().replace(/\s/g, '').replace(/^x/, '').replace(/x$/, '').replace(/,/g, '.');
-  if (!s) return NaN;
-  const n = Number(s);
-  return Number.isFinite(n) && n > 0 ? n : NaN;
-}
-
 function setInvalid(id, bad) {
   if (bad) $(id).setAttribute('aria-invalid', 'true');
   else $(id).removeAttribute('aria-invalid');
 }
 
 const games = [
-  { name: 'Dragon Ball',  icon: '🐉',   price: 80 },
-  { name: 'Naruto',       icon: '🍥',   price: 300 },
-  { name: 'One Piece',    icon: '🏴‍☠️', price: 2500 },
-  { name: 'Demon Slayer', icon: '⚔️',   price: 10000 },
-  { name: 'Bleach',       icon: '🌙',   price: 50000 }
+  { name: 'Dragon Ball',  icon: '<img src="dbz.png" alt="" style="width:1.8em;height:1.8em;border-radius:8px;vertical-align:top">',   price: 80 },
+  { name: 'Naruto',       icon: '<img src="naruto.png" alt="" style="width:1.8em;height:1.8em;border-radius:8px;vertical-align:top">',   price: 300 },
+  { name: 'One Piece',    icon: '<img src="luffy.png" alt="" style="width:1.8em;height:1.8em;border-radius:8px;vertical-align:top">', price: 2500 },
+  { name: 'Demon Slayer', icon: '<img src="demon_slayers.png" alt="" style="width:1.8em;height:1.8em;border-radius:8px;vertical-align:top">',   price: 10000 },
+  { name: 'Bleach',       icon: '<img src="bleach.png" alt="" style="width:1.8em;height:1.8em;border-radius:8px;vertical-align:top">',   price: 50000 },
+  { name: 'Tokyo Ghoul',  icon: '<img src="tokyo_ghoul.png" alt="" style="width:1.8em;height:1.8em;border-radius:8px;vertical-align:top">',   price: 250000 }
 ];
 let selectedGame = 0;
 
 function renderGames() {
-  $('games').innerHTML = games.map((g, i) => `
+  const html = games.map((g, i) => `
     <button type="button" class="game" data-game="${i}" aria-pressed="${i === selectedGame}">
       <span class="ico" aria-hidden="true">${g.icon}</span>
       <span>${g.name}</span>
       <span class="price">${fmt(g.price)} / estrela</span>
     </button>`).join('');
+  $('games').innerHTML = html;
+  $('gamesProgress').innerHTML = html;
   document.querySelectorAll('[data-game]').forEach(b => b.addEventListener('click', () => {
     selectedGame = Number(b.dataset.game);
     renderGames();
     recalcAll();
   }));
-  $('pityGame').value = games[selectedGame].name;
 }
 
 const quickAmounts = [
@@ -778,15 +773,14 @@ document.querySelectorAll('[data-value]').forEach(b => b.addEventListener('click
 
 function getSettings() {
   const stars = Math.max(1, parseNumber($('starsPerSpin').value) || 5);
-  const fastOpen = $('fastOpen').checked;
-  const freeFast = $('fast').checked;
-  // Calibração: 3,3s por giro de 5 estrelas com Fast grátis.
-  // Sem Fast: 4,95s. Fast Open: 1,98s.
-  const secondsPerFive = fastOpen ? 1.98 : freeFast ? 3.3 : 4.95;
+  // Calibração: 4,95s por giro de 5 estrelas sem nenhum Fast.
+  // O Fast grátis (1.5x) e o Fast Open (2.5x) acumulam: os dois juntos dão 3.75x.
+  const speed = ($('fast').checked ? 1.5 : 1) * ($('fastOpen').checked ? 2.5 : 1);
+  const secPerStar = 4.95 / 5 / speed;
   // A velocidade é proporcional à quantidade de estrelas por giro.
-  const seconds = secondsPerFive * stars / 5;
+  const seconds = secPerStar * stars;
   return {
-    stars, seconds,
+    stars, seconds, secPerStar, speed,
     vip: $('vip').checked,
     price: games[selectedGame].price
   };
@@ -798,15 +792,12 @@ function getBoss() {
   if (!$('boss').checked) return { on: false, ok: false, perSec: 0 };
   const t = parseTime($('bossTime').value);
   const y = parseNumber($('bossYen').value);
-  const mult = parseMult($('bossMult').value);
   const okT = Number.isFinite(t) && t > 0;
   const okY = $('bossYen').value.trim() !== '' && Number.isFinite(y) && y >= 0;
-  const okM = Number.isFinite(mult);
   setInvalid('bossTime', $('bossTime').value.trim() !== '' && !okT);
   setInvalid('bossYen', $('bossYen').value.trim() !== '' && !okY);
-  setInvalid('bossMult', !okM);
-  const ok = okT && okY && okM;
-  return { on: true, ok, perSec: ok ? y * mult / t : 0, perBoss: ok ? y * mult : 0, t, mult };
+  const ok = okT && okY;
+  return { on: true, ok, perSec: ok ? y / t : 0, perBoss: ok ? y : 0, t };
 }
 
 function setHidden(id, hidden) { $(id).classList.toggle('hidden', hidden); }
@@ -902,30 +893,27 @@ function calculate() {
     `Tempo: ${endless ? 'sem limite' : duration(seconds)}`
   ];
   if (boss.ok) {
-    lines.push(`Boss: ${fmt(boss.perBoss)} yen a cada ${duration(boss.t)}` + (boss.mult !== 1 ? ` (x${boss.mult})` : ''));
+    lines.push(`Boss: ${fmt(boss.perBoss)} yen a cada ${duration(boss.t)}`);
     lines.push(verdictLine);
   }
   if (!endless) lines.push(`Yen restante: ${fmt(remaining)}`);
   lastText = lines.join('\n');
 }
 
-function calculatePity() {
-  const target = Number($('rarity').value);
-  const current = parseNumber($('currentPity').value);
+const PITY_STARS = 150000; // um secreto
+
+function renderPity() {
   const s = getSettings();
-  if (!Number.isFinite(current) || current < 0) {
-    $('currentPity').setAttribute('aria-invalid', 'true');
-    return;
-  }
-  $('currentPity').removeAttribute('aria-invalid');
-  const missing = Math.max(0, target - current);
-  const spins = Math.ceil(missing / s.stars);
-  const cost = missing * s.price;
-  $('pStars').textContent = fmt(missing);
-  $('pCost').textContent = fmt(cost);
-  $('pVipCost').textContent = fmt(cost * .75);
-  $('pSpins').textContent = fmt(spins);
-  renderTime('pTime', spins * s.seconds);
+  renderTime('pTime', PITY_STARS * s.secPerStar);
+  $('pApplied').innerHTML =
+    `<span class="tag ${s.vip ? 'on' : ''}">👑 VIP ${s.vip ? 'ativo (-25%)' : 'desativado'}</span>` +
+    `<span class="tag ${s.speed !== 1 ? 'on' : ''}">⚡ Velocidade ${Number(s.speed.toFixed(2))}x</span>`;
+  $('pityList').innerHTML = games.map(g => `
+    <div class="pity-row">
+      <span class="ico" aria-hidden="true">${g.icon}</span>
+      <div class="nm"><b>${g.name}</b><small>${fmt(g.price)} por estrela</small></div>
+      <strong>${fmt(PITY_STARS * g.price * (s.vip ? .75 : 1))}</strong>
+    </div>`).join('');
 }
 
 function calculateProgress() {
@@ -945,22 +933,21 @@ function calculateProgress() {
   $('gRemaining').textContent = fmt(missing);
   $('gCost').textContent = fmt(missing * s.price * (s.vip ? .75 : 1));
   renderTime('gTime', spins * s.seconds);
+  const g = games[selectedGame];
+  $('progressDesc').textContent = `${g.name} · ${fmt(g.price)} por estrela · ${s.vip ? 'VIP ativo' : 'VIP desativado'}`;
 }
 
 function recalcAll() {
   calculate();
-  calculatePity();
+  renderPity();
   calculateProgress();
 }
 
 $('calculate').addEventListener('click', calculate);
-$('calcPity').addEventListener('click', calculatePity);
 $('calcProgress').addEventListener('click', calculateProgress);
 
 ['vip', 'fast', 'fastOpen', 'starsPerSpin'].forEach(id => {
   $(id).addEventListener('change', () => {
-    if (id === 'fastOpen' && $('fastOpen').checked) $('fast').checked = false;
-    if (id === 'fast' && $('fast').checked) $('fastOpen').checked = false;
     recalcAll();
   });
 });
@@ -968,13 +955,11 @@ $('starsPerSpin').addEventListener('input', recalcAll);
 $('yen').addEventListener('input', calculate);
 $('boss').addEventListener('change', () => {
   setHidden('bossFields', !$('boss').checked);
-  ['bossTime', 'bossYen', 'bossMult'].forEach(id => setInvalid(id, false));
+  ['bossTime', 'bossYen'].forEach(id => setInvalid(id, false));
   calculate();
 });
-['bossTime', 'bossYen', 'bossMult'].forEach(id => $(id).addEventListener('input', calculate));
+['bossTime', 'bossYen'].forEach(id => $(id).addEventListener('input', calculate));
 $('yen').addEventListener('keydown', e => { if (e.key === 'Enter') calculate(); });
-$('currentPity').addEventListener('input', calculatePity);
-$('rarity').addEventListener('change', calculatePity);
 $('goal').addEventListener('input', calculateProgress);
 $('owned').addEventListener('input', calculateProgress);
 
@@ -1004,10 +989,12 @@ $('copyBtn').addEventListener('click', async () => {
 
 // Navegação entre abas
 const panels = ['calc', 'pity', 'progress'];
-document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
-  panels.forEach(id => $(id).classList.toggle('hidden', id !== btn.dataset.tab));
-}));
+function selectTab(name) {
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  panels.forEach(id => $(id).classList.toggle('hidden', id !== name));
+}
+document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => selectTab(btn.dataset.tab)));
+$('goCalc').addEventListener('click', () => { selectTab('calc'); window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
 // Tema claro / escuro
 const root = document.documentElement;
