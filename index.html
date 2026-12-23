@@ -127,7 +127,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* ---------- Abas ---------- */
 .tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 6px;
   padding: 6px;
   margin-bottom: 18px;
@@ -469,6 +469,16 @@ select {
   .stat strong { font-size: 17px; }
   .chip { flex: 1 1 28%; text-align: center; }
 }
+.rar { display: grid; grid-template-columns: 1fr 96px; gap: 8px; align-items: center; margin-top: 8px; }
+.rar .mod { min-height: 48px; padding: 8px 14px; border-left: 4px solid var(--c); }
+.tri { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 16px; }
+.tri .stat { padding: 12px 8px; text-align: center; }
+.tri strong { color: var(--accent); }
+#xp .mods + .row2 { margin-top: 18px; }
+@media (max-width: 420px) {
+  .tab { font-size: 11px; padding-left: 2px; padding-right: 2px; }
+  .tri { grid-template-columns: 1fr; }
+}
 @media (max-width: 340px) {
   .stats { grid-template-columns: 1fr; }
 }
@@ -492,6 +502,7 @@ select {
     <button class="tab" role="tab" id="t-calc" aria-selected="true" aria-controls="calc" data-tab="calc"><span aria-hidden="true">⏳</span> Calculadora</button>
     <button class="tab" role="tab" id="t-pity" aria-selected="false" aria-controls="pity" data-tab="pity"><span aria-hidden="true">🎯</span> Pity</button>
     <button class="tab" role="tab" id="t-progress" aria-selected="false" aria-controls="progress" data-tab="progress"><span aria-hidden="true">📈</span> Progresso</button>
+    <button class="tab" role="tab" id="t-xp" aria-selected="false" aria-controls="xp" data-tab="xp"><span aria-hidden="true">✨</span> XP necessário</button>
   </nav>
 
   <!-- ===================== CALCULADORA ===================== -->
@@ -627,6 +638,67 @@ select {
     </section>
   </main>
 
+  <!-- ===================== XP NECESSÁRIO ===================== -->
+  <main id="xp" class="hidden" role="tabpanel" aria-labelledby="t-xp">
+    <section class="panel">
+      <h2>Personagem que vai upar</h2>
+      <p class="sub">Escolha a raridade e os níveis.</p>
+      <label class="label" for="xRar">💎 Raridade</label>
+      <select id="xRar">
+        <option value="0.2">Comum</option><option value="0.28">Incomum</option><option value="0.36">Raro</option>
+        <option value="0.5">Épico</option><option value="0.6">Lendário</option><option value="1" selected>Mítico</option>
+        <option value="1.6">Secreto</option><option value="1.02">Lendário shiny</option><option value="2">Mítico shiny</option>
+      </select>
+      <div class="row2" style="margin-top:18px">
+        <div><label class="label" for="xFrom">Nível atual</label><input id="xFrom" type="number" min="1" max="79" value="1" inputmode="numeric"></div>
+        <div><label class="label" for="xTo">Nível desejado</label><input id="xTo" type="number" min="2" max="80" value="50" inputmode="numeric"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Onde você vai roletar</h2>
+      <p class="sub">O mundo define o nível dos personagens que vêm (e quanto XP dão).</p>
+      <div class="games" id="gamesXp"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Bônus</h2>
+      <p class="sub">VIP e velocidade são os mesmos da Calculadora.</p>
+      <div class="mods">
+        <label class="mod"><input type="checkbox" id="x2"><div><b>✨ 2x XP</b><span>Cada personagem usado dá o dobro de XP.</span></div></label>
+        <label class="mod"><input type="checkbox" id="xPot"><div><b>🧪 Pot de XP (+25%)</b><span>Acumula com o 2x XP.</span></div></label>
+        <label class="mod"><input type="checkbox" data-sync="vip"><div><b>👑 VIP (-25% de yen)</b></div></label>
+        <label class="mod"><input type="checkbox" data-sync="fast"><div><b>⚡ Fast grátis (1.5x)</b></div></label>
+        <label class="mod"><input type="checkbox" data-sync="fastOpen"><div><b>🚀 Fast Open (2.5x)</b></div></label>
+      </div>
+      <div class="row2"><div><label class="label" for="xStars">⭐ Estrelas por giro</label><input id="xStars" type="number" min="1" value="5" inputmode="numeric"></div></div>
+    </section>
+
+    <section class="panel">
+      <h2>Chances e comida</h2>
+      <p class="sub">Marque as raridades que você vai usar como XP. A chance (%) pode ser editada se a sua for diferente.</p>
+      <div id="xChances"></div>
+      <p class="hint">O secreto não entra na conta: a chance dele não é confirmada.</p>
+    </section>
+
+    <section class="panel result-panel" aria-live="polite">
+      <h2 class="result-title">✨ Tempo roletando</h2>
+      <p class="sub" id="xDesc"></p>
+      <div class="tri">
+        <div class="stat"><small>🍀 Mínimo (com sorte)</small><strong id="xMin">—</strong></div>
+        <div class="stat"><small>📊 Médio</small><strong id="xAvg">—</strong></div>
+        <div class="stat"><small>💀 Máximo (com azar)</small><strong id="xMax">—</strong></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>📘 XP necessário</small><strong id="xNeed">—</strong></div>
+        <div class="stat"><small>🧪 XP médio por estrela</small><strong id="xPer">—</strong></div>
+        <div class="stat"><small>🌟 Estrelas (média)</small><strong id="xStarsNeed">—</strong></div>
+        <div class="stat"><small>💰 Yen (média)</small><strong id="xYen">—</strong></div>
+      </div>
+      <p class="foot-note">De cada 100 tentativas, cerca de 90 terminam entre o mínimo e o máximo. Considera que todos os níveis do mundo vêm com a mesma chance. O XP já acumulado no nível atual não é descontado.</p>
+    </section>
+  </main>
+
   <div class="footer">Estimativas baseadas nas configurações selecionadas.</div>
 </div>
 
@@ -753,6 +825,7 @@ function renderGames() {
     </button>`).join('');
   $('games').innerHTML = html;
   $('gamesProgress').innerHTML = html;
+  $('gamesXp').innerHTML = html;
   document.querySelectorAll('[data-game]').forEach(b => b.addEventListener('click', () => {
     selectedGame = Number(b.dataset.game);
     renderGames();
@@ -938,7 +1011,103 @@ function calculateProgress() {
   $('progressDesc').textContent = `${g.name} · ${fmt(g.price)} por estrela · ${s.vip ? 'VIP ativo' : 'VIP desativado'}`;
 }
 
+// ---------- XP necessário ----------
+const LEVELS = [[1,3],[7,10],[17,20],[27,30],[37,40],[47,50]]; // mesma ordem de games
+// [nome, % de XP do mítico, chance %, usar, cor]
+const FOOD = [
+  ['Comum', .005, 36, true, '#9ca3af'], ['Incomum', .014, 29, true, '#4ade80'],
+  ['Raro', .0315, 23, true, '#60a5fa'], ['Épico', .1, 7.3, true, '#c084fc'],
+  ['Lendário', .3, 2, true, '#fbbf24'], ['Mítico', 1, 0.1, false, '#f472b6']
+];
+$('xChances').innerHTML = FOOD.map((f, i) => `
+  <div class="rar">
+    <label class="mod" style="--c:${f[4]}"><input type="checkbox" id="xUse${i}" ${f[3] ? 'checked' : ''}><b>${f[0]}</b></label>
+    <input id="xPct${i}" type="text" inputmode="decimal" value="${String(f[2]).replace('.', ',')}" aria-label="Chance de ${f[0]} em %">
+  </div>`).join('');
+
+// Gerador com semente fixa: o mesmo preenchimento dá sempre o mesmo resultado.
+function seeded(a) {
+  return () => {
+    a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// Quantas estrelas são necessárias para juntar "need" de XP: [mínimo, médio, máximo].
+function starsNeeded(need, out) {
+  const mean = out.reduce((a, o) => a + o.p * o.xp, 0);
+  const sq = out.reduce((a, o) => a + o.p * o.xp * o.xp, 0);
+  if (need / mean <= 2000) { // poucas estrelas: simula 4000 tentativas
+    const rnd = seeded(12345), runs = [];
+    for (let t = 0; t < 4000; t++) {
+      let xp = 0, n = 0;
+      while (xp < need && n < 1e6) {
+        let r = rnd();
+        for (const o of out) { if (r < o.p) { xp += o.xp; break; } r -= o.p; }
+        n++;
+      }
+      runs.push(n);
+    }
+    runs.sort((a, b) => a - b);
+    return [runs[200], runs.reduce((a, b) => a + b, 0) / runs.length, runs[3799]];
+  }
+  // muitas estrelas: aproximação estatística
+  const avg = need / mean + sq / (2 * mean * mean);
+  const dev = Math.sqrt(need * (sq - mean * mean) / mean ** 3);
+  return [Math.max(1, avg - 1.645 * dev), avg, avg + 1.645 * dev];
+}
+
+function calculateXp() {
+  document.querySelectorAll('[data-sync]').forEach(c => c.checked = $(c.dataset.sync).checked);
+  if (document.activeElement !== $('xStars')) $('xStars').value = $('starsPerSpin').value;
+  const s = getSettings();
+  const from = Number($('xFrom').value), to = Number($('xTo').value);
+  const okFrom = Number.isInteger(from) && from >= 1 && from <= 79;
+  const okTo = Number.isInteger(to) && to <= 80 && to > from;
+  setInvalid('xFrom', !okFrom);
+  setInvalid('xTo', !okTo);
+
+  const [lo, hi] = LEVELS[selectedGame];
+  const out = [];
+  let total = 0, badPct = false;
+  FOOD.forEach((f, i) => {
+    const p = parseNumber($('xPct' + i).value) / 100;
+    const bad = !(p >= 0 && p <= 1);
+    setInvalid('xPct' + i, bad);
+    if (bad) { badPct = true; return; }
+    total += p;
+    for (let L = lo; L <= hi; L++) {
+      const xp = $('xUse' + i).checked ? 548e6 * 10 ** ((L - 48) / 10) * f[1] * ($('x2').checked ? 2 : 1) * ($('xPot').checked ? 1.25 : 1) : 0;
+      if (xp && p) out.push({ p: p / (hi - lo + 1), xp });
+    }
+  });
+
+  let error = '';
+  if (!okFrom || !okTo) error = 'Use níveis de 1 a 80, com o desejado maior que o atual.';
+  else if (badPct || total > 1.000001) error = 'Confira as chances: a soma não pode passar de 100%.';
+  else if (!out.length) error = 'Marque pelo menos uma raridade com chance acima de 0.';
+  if (error) {
+    ['xMin','xAvg','xMax','xNeed','xPer','xStarsNeed','xYen'].forEach(id => $(id).textContent = '—');
+    $('xDesc').textContent = error;
+    return;
+  }
+
+  let need = 0;
+  for (let n = from; n < to; n++) need += 77.4e6 * 1.2924 ** (n - 47) * Number($('xRar').value);
+  const stars = starsNeeded(need, out);
+  const spins = stars.map(n => Math.ceil(n / s.stars));
+  ['xMin','xAvg','xMax'].forEach((id, i) => $(id).textContent = duration(spins[i] * s.seconds));
+  $('xNeed').textContent = fmt(need);
+  $('xPer').textContent = fmt(out.reduce((a, o) => a + o.p * o.xp, 0));
+  $('xStarsNeed').textContent = fmt(Math.round(stars[1]));
+  $('xYen').textContent = fmt(spins[1] * s.stars * s.price * (s.vip ? .75 : 1));
+  $('xDesc').textContent = `${$('xRar').selectedOptions[0].text} · nível ${from} → ${to} · ${games[selectedGame].name} (personagens nível ${lo} a ${hi})`;
+}
+
 function recalcAll() {
+  calculateXp();
   calculate();
   renderPity();
   calculateProgress();
@@ -989,7 +1158,7 @@ $('copyBtn').addEventListener('click', async () => {
 });
 
 // Navegação entre abas
-const panels = ['calc', 'pity', 'progress'];
+const panels = ['calc', 'pity', 'progress', 'xp'];
 function selectTab(name) {
   document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
   panels.forEach(id => $(id).classList.toggle('hidden', id !== name));
@@ -1011,6 +1180,17 @@ $('themeBtn').addEventListener('click', () => {
   try { localStorage.setItem('star-theme', next); } catch (e) {}
 });
 applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark');
+
+['xRar','xFrom','xTo','x2','xPot', ...FOOD.flatMap((f, i) => ['xUse' + i, 'xPct' + i])]
+  .forEach(id => $(id).addEventListener('input', calculateXp));
+document.querySelectorAll('[data-sync]').forEach(c => c.addEventListener('change', () => {
+  $(c.dataset.sync).checked = c.checked;
+  recalcAll();
+}));
+$('xStars').addEventListener('input', () => {
+  $('starsPerSpin').value = $('xStars').value;
+  recalcAll();
+});
 
 renderGames();
 recalcAll();
